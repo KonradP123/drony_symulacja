@@ -1,0 +1,64 @@
+# The crazyflie server (cf_autonomy), as crazyflie-mocap's crazyflies_stack.yaml of 2026-12-16.
+# flight.py fills in the uri, the initial position and the mass.
+robots:
+  cf_1:
+    enabled: true
+    uri: ""
+    initial_position: [0.0, 0.0, 0.0]
+    type: cf21
+robot_types:
+  cf21:
+    motion_capture:
+      enabled: true
+      marker: default_single_marker
+      dynamics: default
+    big_quad: false
+    battery:
+      voltage_warning: 3.8
+      voltage_critical: 3.7
+all:
+  firmware_logging:
+    enabled: true
+    default_topics:
+      odometry:
+        frequency: 100
+      pose:
+        frequency: 10
+      status:
+        frequency: 1
+    custom_topics:
+      motor_pwm:
+        frequency: 100
+        vars: ["motor.m1", "motor.m2", "motor.m3", "motor.m4", "pm.vbat"]
+  firmware_params:
+    commander:
+      enHighLevel: 1
+    stabilizer:
+      estimator: 2   # Kalman filter
+      controller: 2  # Mellinger
+    ctrlMel:
+      mass: 0.0
+    locSrv:
+      extPosStdDev: 1.0e-3
+      extQuatStdDev: 0.5e-1
+  broadcasts:
+    num_repeats: 15
+    delay_between_repeats_ms: 1
+  acceleration_setpoint:
+    uplink_latency: 0.015
+    max_state_age: 0.25
+# crazyswarm2's server.yaml
+warnings:
+  frequency: 1.0
+  motion_capture:
+    warning_if_rate_outside: [80.0, 120.0]
+  communication:
+    max_unicast_latency: 10.0
+    min_unicast_ack_rate: 0.9
+    min_unicast_receive_rate: 0.9
+    min_broadcast_receive_rate: 0.9
+    publish_stats: false
+firmware_params:
+  query_all_values_on_connect: false
+poses_qos_deadline: 24.0
+robot_description: ""

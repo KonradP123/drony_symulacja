@@ -1,0 +1,6 @@
+# Your thrust and torque -> setpoint of the onboard controller (cf_lab/converter.py). The same in
+# SITL and arena; values from docs/calibration.md.
+/**:
+  ros__parameters:
+    lead_time: 0.08          # [s] your torque turns the drone's attitude this far ahead
+    rate_feedforward: 0.0    # share of the predicted body rates sent along

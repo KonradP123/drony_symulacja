@@ -1,0 +1,49 @@
+cf_bridge:
+  ros__parameters:
+    cf_name: "cf_1"               # namespace of the Crazyflie on cf_autonomy's crazyflie server
+    # acceleration: stock firmware, Mellinger (stabilizer.controller 2): the controller's wrench
+    #   becomes acceleration, attitude and body rates (cf_1/cmd_acceleration);
+    # motor_thrusts: the motor thrust firmware (controller 6): rotor thrusts (cf_1/cmd_motor_thrusts)
+    command_interface: "acceleration"
+    acceleration:
+      # controller: the controller's own uav_control/acceleration_setpoint (the acados MPCs: the
+      #   thrust of their first input along the attitude predicted at acceleration_setpoint_node;
+      #   pd_mellinger: its PD acceleration); controllers without one (ramp_net, pinn) need wrench;
+      # wrench: from the wrench along the measured attitude predicted lead_time ahead
+      source: "controller"
+      lead_time: 0.04             # [s] attitude predicted this far: odometry age + uplink (> 0)
+      min_thrust_to_weight: 0.1   # collective thrust kept above this fraction of m g
+    # The motors the Crazyflie really drives, from two custom log blocks of the crazyflie server
+    # (crazyflies_stack.yaml firmware_logging.custom_topics), as normalised rotor thrusts:
+    # onboard_topic (ctrlMel.cmd_thrust, cmd_roll, cmd_pitch, cmd_yaw) -> uav_control/onboard_motor_thrusts,
+    # pwm_topic (motor.m1, m2, m3, m4, pm.vbat) -> uav_control/applied_motor_thrusts; "" = off.
+    # The motor model must be the flashed firmware's (src/platform/interface/platform_defaults_cf2.h):
+    # here CONFIG_ENABLE_THRUST_BAT_COMPENSATED with CONFIG_CRAZYFLIE_LEGACY_PROPELLERS
+    # (configs/cf2_legacy_props_defconfig)
+    motor_log:
+      onboard_topic: "motor_commands"
+      pwm_topic: "motor_pwm"
+      thrust_max: 0.12            # [N] per motor at 65535 (THRUST_MAX) = the vehicle's kf * w_max^2
+      thrust_min: 0.012817578393224994  # [N] battery compensation stops a motor below it (THRUST_MIN)
+      battery_compensated: true
+      # thrust [N] = c0 + c1 v + c2 v^2 + c3 v^3 of the motor voltage v (VMOTOR2THRUST0 ... 3)
+      voltage_to_thrust: [-0.014830744918356092, 0.04724465241828281, -0.01847364358025878, 0.005960923942142]
+    process_rate_hz: 100.0
+    takeoff_height: 1.0           # [m] world z of the high-level commander's take-off
+    takeoff_duration: 3.0         # [s]
+    takeoff_tolerance: 0.1        # [m] |z - takeoff_height| to consider the take-off done
+    go_to_duration: 3.0           # [s] of the high-level commander's go_to (uav_control/go_to)
+    landing_duration: 3.0         # [s]
+    motor_stop_duration: 2.5      # [s] of zero thrust after landing, so the supervisor sees it landed
+    # Safety: each hands the Crazyflie back to its onboard controller, which lands it
+    command_timeout: 0.1          # [s] without controller commands while flying
+    odometry_timeout: 0.15        # [s] without odometry while flying (radio, server, DDS jitter)
+    mocap_topic: "/mocap/poses"   # raw motion capture (mocap_pipeline); "" = not checked
+    mocap_timeout: 0.2            # [s] without it while flying or before take-off
+    land_retry_period: 1.0        # [s] land / notify_setpoints_stop sent again while still up
+    # [m] world frame (mocap origin); also limits go_to goals. Holds KNODE-MPC's circles
+    # (r 0.3 / 0.5 / 1 / 1.25 m, clockwise or counter-clockwise) started at (0, 0, 1) on their
+    # edge: x +-1.25, y +-2.5, plus 0.3 m. The arena must have this room.
+    geofence:
+      min: [-1.55, -2.8, -0.1]
+      max: [1.55, 2.8, 2.0]

@@ -1,0 +1,18 @@
+# cf_bridge: take-off, hand-over to your stack, safety, landing. The same in SITL and arena. The geofence comes from limits.yaml.
+/**:
+  ros__parameters:
+    cf_name: "cf_1"
+    command_interface: "acceleration"
+    acceleration:
+      source: "controller"        # the converter's setpoints
+      min_thrust_to_weight: 0.1
+    process_rate_hz: 100.0
+    takeoff_height: 1.0
+    takeoff_duration: 3.0
+    takeoff_tolerance: 0.1
+    go_to_duration: 3.0
+    landing_duration: 3.0
+    command_timeout: 0.1          # [s] without your commands -> lands
+    odometry_timeout: 0.15        # [s] without odometry -> lands
+    mocap_topic: "/mocap/poses"
+    mocap_timeout: 0.2            # [s] without motion capture -> lands

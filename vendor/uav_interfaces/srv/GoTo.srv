@@ -1,0 +1,10 @@
+# Fly the vehicle to a position and hold it there with the platform's own position control
+# (px4_bridge: PX4 offboard position mode), e.g. to the start of a trajectory.
+# The platform hands over to the controller with its first command.
+# Request - position [m] and yaw [rad] in the world frame (ENU)
+geometry_msgs/Point position
+float64 yaw
+---
+# Response - whether the platform accepted the request (it is hovering after take-off)
+bool success
+string message

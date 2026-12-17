@@ -1,0 +1,23 @@
+/offset_marker:
+  ros__parameters:
+    # Użycie rotacji z firmware do estymacji offsetu drona
+    # Ustaw na 'false' żeby wyłączyć subskrypcje do /cf_X/pose i nakładać offset ignorując pochylenie
+    use_firmware_orientation: true
+    
+    # Parametry drone_names oraz initial_positions są teraz wstrzykiwane automatycznie
+    # przez plik launch.py na podstawie dronów aktywnych ('enabled: true') w crazyflies.yaml.
+    
+    # Maksymalny dystans [m] markera od initial_position (na starcie) albo od ostatniej
+    # znanej pozycji (po zgubieniu tracka), żeby przypisać go do drona.
+    # initial_position (crazyflies.yaml) jest w układzie świata mocapu (L-frame), nie względem drona.
+    max_initial_distance: 0.5
+
+    # Tu definiujesz offsety (przesunięcia markera od środka) dla każdego drona z osobna
+    cf_1:
+      marker_offset: [0.0, 0.0, 0.025] # 2,5cm nad dronem
+
+    cf_2:
+      marker_offset: [0.0, 0.0, 0.025] # 2,5cm nad dronem
+    
+    cf_3:
+      marker_offset: [0.0, 0.0, 0.025] # 2,5cm nad dronem

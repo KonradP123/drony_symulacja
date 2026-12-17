@@ -1,0 +1,47 @@
+# cf_bridge.yaml for the Crazyflie SITL (vehicle:=crazyflie_sitl, /mnt/workspace/crazyflie_sitl):
+# the lab's settings without the motion capture check.
+cf_bridge:
+  ros__parameters:
+    cf_name: "cf_1"               # namespace of the Crazyflie on cf_autonomy's crazyflie server
+    # acceleration: stock firmware, Mellinger (stabilizer.controller 2): the controller's wrench
+    #   becomes acceleration, attitude and body rates (cf_1/cmd_acceleration);
+    # motor_thrusts: the motor thrust firmware (controller 6): rotor thrusts (cf_1/cmd_motor_thrusts)
+    command_interface: "acceleration"
+    acceleration:
+      # controller: the controller's own uav_control/acceleration_setpoint (the acados MPCs: the
+      #   thrust of their first input along the attitude predicted at acceleration_setpoint_node;
+      #   pd_mellinger: its PD acceleration); controllers without one (ramp_net, pinn) need wrench;
+      # wrench: from the wrench along the measured attitude predicted lead_time ahead
+      source: "controller"
+      lead_time: 0.04             # [s] attitude predicted this far: odometry age + uplink (> 0)
+      min_thrust_to_weight: 0.1   # collective thrust kept above this fraction of m g
+    # The motors the Crazyflie really drives (see cf_bridge.yaml). CrazySim's firmware has no
+    # battery compensation; its Gazebo plugin (CrtpUtils.h PWM2OMEGA) sets the rotor speed for
+    # pwm / 65535 * 0.18 N with a motor constant of 2.3375e-8, the model's is 1.7965e-8: the
+    # thrust is linear, 0.1383 N at 65535 (the hover thrust then equals the weight), 0 below PWM 7000
+    motor_log:
+      onboard_topic: "motor_commands"
+      pwm_topic: "motor_pwm"
+      thrust_max: 0.13834         # [N] per motor at 65535: 0.18 * 1.7965e-8 / 2.3375e-8
+      thrust_min: 0.014777        # [N] PWM 7000
+      battery_compensated: false
+      voltage_to_thrust: [0.0, 0.0, 0.0, 0.0]
+    process_rate_hz: 100.0
+    takeoff_height: 1.0           # [m] world z of the high-level commander's take-off
+    takeoff_duration: 3.0         # [s]
+    takeoff_tolerance: 0.1        # [m] |z - takeoff_height| to consider the take-off done
+    go_to_duration: 3.0           # [s] of the high-level commander's go_to (uav_control/go_to)
+    landing_duration: 3.0         # [s]
+    motor_stop_duration: 2.5      # [s] of zero thrust after landing, so the supervisor sees it landed
+    # Safety: each hands the Crazyflie back to its onboard controller, which lands it
+    command_timeout: 0.1          # [s] without controller commands while flying
+    odometry_timeout: 0.15        # [s] without odometry while flying (radio, server, DDS jitter)
+    mocap_topic: ""               # SITL: Gazebo gives the firmware its pose, no mocap_pipeline
+    mocap_timeout: 0.2            # [s] without it while flying or before take-off
+    land_retry_period: 1.0        # [s] land / notify_setpoints_stop sent again while still up
+    # [m] world frame (mocap origin); also limits go_to goals. Holds KNODE-MPC's circles
+    # (r 0.3 / 0.5 / 1 / 1.25 m, clockwise or counter-clockwise) started at (0, 0, 1) on their
+    # edge: x +-1.25, y +-2.5, plus 0.3 m. The arena must have this room.
+    geofence:
+      min: [-1.55, -2.8, -0.1]
+      max: [1.55, 2.8, 2.0]

@@ -1,0 +1,14 @@
+# The Crazyflie you fly: the single source for the simulated model, the onboard controller, the
+# bridge and your controller (`vehicle` in your code). Same numbers in SITL and arena.
+# Instructor: weigh the drone (battery, deck, marker, guards) and set `mass` before the lab.
+/**:
+  ros__parameters:
+    vehicle:
+      mass: 0.037                     # [kg] cf 90 with shielded propellers
+      gravity: 9.81                   # [m/s^2]
+      inertia: [1.66e-5, 1.66e-5, 2.93e-5]  # [kg m^2] Ixx, Iyy, Izz
+      arm_length: 0.0325              # rotor distance from the body x and y axes [m]
+      thrust_coefficient: 3.0e-08     # rotor thrust / speed^2 [N/(rad/s)^2]
+      torque_coefficient: 0.00735     # rotor drag torque / thrust [m]
+      max_rotor_speed: 2000.0         # [rad/s]: 0.12 N per rotor, 0.48 N in total
+      motor_time_constant: 0.03       # [s]

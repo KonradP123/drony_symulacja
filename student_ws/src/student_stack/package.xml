@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>student_stack</name>
+  <version>0.1.0</version>
+  <description>Our trajectory planner and controller</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>MIT</license>
+  <exec_depend>cf_lab</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-sympy</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

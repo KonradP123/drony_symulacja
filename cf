@@ -1,0 +1,74 @@
+#!/bin/bash
+# Entry point: ./cf help
+set -e
+cd "$(dirname "$(readlink -f "$0")")"
+IMAGE=${CF_IMAGE:-crazyflie-student-sitl}
+NAME=cf_student_flight
+
+usage() {
+  cat <<'HELP'
+./cf build                     build the image (once; or ./cf load <file>)
+./cf sim [--profile P] [--gui] fly your stack in the simulation (P: ideal, arena, slow_link, heavy)
+./cf check                     fly all profiles; passing clears your code for the arena
+./cf arena                     fly the real Crazyflie (needs a passing check)
+./cf land | ./cf kill          from a second terminal: land / motors off
+./cf test                      fast tests without simulation
+./cf shell                     a shell in the running flight's container, or in a new one
+./cf save <file> | load <file> image to / from a .tar.gz
+
+Your own ROS 2 node instead of the Python Stack: --cmd "ros2 run pkg node" --start X Y Z
+HELP
+}
+
+# run <docker options...> -- <command...>: as your user, the repository at /lab
+run() {
+  local options=()
+  while [ "$1" != "--" ]; do options+=("$1"); shift; done
+  shift
+  [ -t 0 ] && options+=(-t)
+  docker run --rm -i --init --user "$(id -u):$(id -g)" -v "$PWD:/lab" "${options[@]}" "$IMAGE" "$@"
+}
+
+# call <service> <type>: in the running flight's container
+call() {
+  docker exec -e CF_SKIP_BUILD=1 "$NAME" /entrypoint.sh ros2 service call "$@"
+}
+
+# The simulation has no network: it cannot reach a real Crazyflie or another group's ROS nodes
+SIM=(--name "$NAME" --network none -e GZ_IP=127.0.0.1 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST)
+
+command=${1:-help}
+[ $# -gt 0 ] && shift
+case "$command" in
+  build) docker build -f docker/Dockerfile -t "$IMAGE" . ;;
+  save) docker save "$IMAGE" | gzip > "$1" ;;
+  load) docker load -i "$1" ;;
+  sim)
+    options=("${SIM[@]}")
+    if [[ " $* " == *" --gui "* ]]; then
+      options+=(-e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix)
+      if [ -e /dev/dri ]; then
+        options+=(--device /dev/dri)
+        for group in $(stat -c %g /dev/dri/* | sort -u); do options+=(--group-add "$group"); done
+      fi
+      [ -n "$XAUTHORITY" ] && options+=(-e XAUTHORITY=/tmp/.Xauthority -v "$XAUTHORITY:/tmp/.Xauthority:ro")
+    fi
+    run "${options[@]}" -- python3 -m cf_lab.flight sim "$@" ;;
+  check) run "${SIM[@]}" -- python3 -m cf_lab.check "$@" ;;
+  arena)
+    eval "$(run -e CF_SKIP_BUILD=1 -- python3 -m cf_lab.arena_env | tr -d '\r')"
+    run --name "$NAME" --network host --ipc host --device /dev/bus/usb \
+      --group-add "$(getent group plugdev | cut -d: -f3)" \
+      -e ROS_DOMAIN_ID="$CF_DOMAIN" -e CYCLONEDDS_URI="$CF_CYCLONE" \
+      -- python3 -m cf_lab.flight arena "$@" ;;
+  land) call /uav_control/land std_srvs/srv/Trigger ;;
+  kill) call /cf_1/emergency std_srvs/srv/Empty ;;
+  test) run -- python3 -m pytest -q -p no:cacheprovider cf_lab/test ;;
+  shell)
+    if docker inspect "$NAME" >/dev/null 2>&1; then
+      docker exec -it "$NAME" /entrypoint.sh bash
+    else
+      run "${SIM[@]}" -- bash
+    fi ;;
+  *) usage ;;
+esac

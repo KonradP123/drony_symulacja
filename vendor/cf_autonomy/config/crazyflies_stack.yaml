@@ -1,0 +1,64 @@
+# One Crazyflie flown by uav-control-stack (its platform cf_bridge, command_interface
+# acceleration). Based on crazyflies.yaml; the stock firmware: stabilizer.controller 2 (Mellinger,
+# the geometric controller) flies the high-level commander and the stack's acceleration commands
+# (topic cf_1/cmd_acceleration, sent as full-state setpoints).
+# The motor thrust firmware (crazyflie-firmware, examples/app_motor_thrust_controller, cf_bridge
+# command_interface motor_thrusts, topic cf_1/cmd_motor_thrusts) needs stabilizer.controller 6.
+robots:
+  cf_1:
+    enabled: true
+    uri: radio://0/90/2M/E7E7E7E7E7
+    initial_position: [0.0, 0.5, 0.0]  # where it stands at start (mocap marker assignment)
+    type: cf21
+
+robot_types:
+  cf21:
+    motion_capture:
+      enabled: true
+      marker: default_single_marker
+      dynamics: default
+    big_quad: false
+    battery:
+      voltage_warning: 3.8  # V
+      voltage_critical: 3.7 # V
+
+all:
+  firmware_logging:
+    enabled: true
+    default_topics:
+      # Full state estimate (one 22-byte log packet) for the stack's odometry
+      odometry:
+        frequency: 100 # Hz
+      pose:
+        frequency: 10 # Hz, used by offset_marker for the marker offset
+      status:
+        frequency: 1 # Hz
+    # crazyflie_interfaces/LogDataGeneric on cf_1/<name> (one log packet each, <= 26 bytes)
+    custom_topics:
+      # The motors the Crazyflie drives, for the stack's cf_bridge (motor_log) and datasets:
+      # Mellinger's output (16 bytes) and the applied motor PWM with the battery voltage (12 bytes)
+      motor_commands:
+        frequency: 100 # Hz
+        vars: ["ctrlMel.cmd_thrust", "ctrlMel.cmd_roll", "ctrlMel.cmd_pitch", "ctrlMel.cmd_yaw"]
+      motor_pwm:
+        frequency: 100 # Hz
+        vars: ["motor.m1", "motor.m2", "motor.m3", "motor.m4", "pm.vbat"]
+  firmware_params:
+    commander:
+      enHighLevel: 1
+    stabilizer:
+      estimator: 2 # kalman
+      controller: 2 # Mellinger (6: out of tree motor thrust pass-through + PID fallback)
+    ctrlMel:
+      mass: 0.037 # [kg] = vehicles/crazyflie_shielded.yaml of the stack
+    locSrv:
+      extPosStdDev: 1e-3
+      extQuatStdDev: 0.5e-1
+  broadcasts:
+    num_repeats: 15
+    delay_between_repeats_ms: 1
+  # cmd_acceleration: the full-state setpoint's position and velocity are the latest onboard
+  # estimate extrapolated over its age plus uplink_latency; older than max_state_age: not sent
+  acceleration_setpoint:
+    uplink_latency: 0.015 # [s]
+    max_state_age: 0.25 # [s]

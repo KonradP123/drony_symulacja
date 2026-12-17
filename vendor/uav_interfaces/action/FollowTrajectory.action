@@ -1,0 +1,10 @@
+# Action to execute by the controller along a trajectory defined by flat outputs.
+# Goal - trajectory as flat outputs
+uav_interfaces/FlatOutputs[] trajectory
+---
+# Result
+string message
+---
+# Feedback
+uint32 current_index
+uint32 total_points

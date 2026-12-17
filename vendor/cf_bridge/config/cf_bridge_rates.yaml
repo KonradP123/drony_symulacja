@@ -1,0 +1,9 @@
+# Overlay (uav.launch.py platform_overlay:=cf_bridge_rates) over cf_bridge.yaml or
+# cf_bridge_crazyflie_sitl.yaml: the thrust-and-rates interface for the stock PID controller in
+# rate mode (the crazyflie server with stabilizer.controller 1: crazyflies_stack_rates.yaml), flown
+# by the mpc with controller_config:=mpc_crazyflie_rates (docs/crazyflie_rate_mpc.md).
+cf_bridge:
+  ros__parameters:
+    command_interface: "thrust_and_rates"
+    rates:
+      min_thrust_to_weight: 0.1   # collective thrust kept above this fraction of m g

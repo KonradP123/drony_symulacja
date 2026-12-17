@@ -1,0 +1,37 @@
+# What the simulation adds to a perfect world. `./cf sim --profile <name>`
+#   mass_factor        real mass / mass in vehicle.yaml (what your controller believes)
+#   motor_time_constant  [s] rotor speed lag (docs/calibration.md)
+#   link_delay         [s] each way between the PC and the firmware, plus 0 ... link_jitter
+#   mocap_*            marker noise (std) [m], latency [s], a dropout of mocap_dropout [s] every 5 s
+ideal:
+  mass_factor: 1.0
+  motor_time_constant: 0.0125
+  link_delay: 0.0
+  link_jitter: 0.0
+  mocap_noise: 0.0
+  mocap_latency: 0.0
+  mocap_dropout: 0.0
+arena:
+  mass_factor: 1.0
+  motor_time_constant: 0.03
+  link_delay: 0.006
+  link_jitter: 0.004
+  mocap_noise: 0.001
+  mocap_latency: 0.010
+  mocap_dropout: 0.0
+slow_link:                # arena with a bad radio link and mocap dropouts
+  mass_factor: 1.0
+  motor_time_constant: 0.03
+  link_delay: 0.016
+  link_jitter: 0.010
+  mocap_noise: 0.002
+  mocap_latency: 0.020
+  mocap_dropout: 0.1
+heavy:                    # arena with a drone 5 % heavier than vehicle.yaml says
+  mass_factor: 1.05
+  motor_time_constant: 0.03
+  link_delay: 0.006
+  link_jitter: 0.004
+  mocap_noise: 0.001
+  mocap_latency: 0.010
+  mocap_dropout: 0.0

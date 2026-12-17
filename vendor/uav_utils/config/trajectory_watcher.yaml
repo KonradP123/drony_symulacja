@@ -1,0 +1,5 @@
+trajectory_watcher:
+  ros__parameters:
+    # Where the reference trajectory (states) is written; debug.launch.py sets it per experiment.
+    # Mass and inertia come from the vehicle YAML.
+    ref_trajectory_csv_path: "/home/developer/ros2_ws/src/core/uav_utils/ref_trajectory.csv"

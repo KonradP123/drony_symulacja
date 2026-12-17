@@ -1,0 +1,9 @@
+# Service to get trajectory from planner
+# Request: time horizon and time step
+# Response: array of FlatOutputs
+
+geometry_msgs/Point start_point
+float64 time_horizon
+float64 time_step
+---
+uav_interfaces/Trajectory trajectory

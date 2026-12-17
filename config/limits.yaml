@@ -1,0 +1,16 @@
+# What a trajectory and a flight must respect to be cleared for the arena.
+
+geofence:                # [m] world frame; the bridge lands the drone outside of it
+  min: [-1.55, -2.8, -0.1]
+  max: [1.55, 2.8, 2.0]
+trajectory:
+  geofence_margin: 0.25  # [m] the reference stays this far inside the geofence
+  min_height: 0.4        # [m]
+  max_speed: 1.0         # [m/s]
+  max_acceleration: 3.0  # [m/s^2]
+flight:                  # pass criteria of `./cf check`
+  max_rmse: 0.15         # [m] position error, root mean square
+  max_error: 0.35        # [m] largest position error
+  max_saturation: 0.05   # fraction of commands that ask a motor for more than it has
+  max_control_time: 0.008  # [s] 99th percentile of your control() call
+  min_real_time_factor: 0.95  # simulation only: slower than this, the result does not count

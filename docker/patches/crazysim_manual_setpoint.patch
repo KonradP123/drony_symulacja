@@ -1,0 +1,66 @@
+--- a/src/modules/src/crtp_commander_generic.c	2026-11-30 15:17:40.765098683 +0100
++++ b/src/modules/src/crtp_commander_generic.c	2026-11-30 15:17:40.793408118 +0100
+@@ -71,6 +71,7 @@
+   hoverType         = 5,
+   fullStateType     = 6,
+   positionType      = 7,
++  manualType        = 11,  // as the lab firmware (2026-10): roll / pitch angle or rate, yaw rate, thrust
+ };
+ 
+ /* ---===== 2 - Decoding functions =====--- */
+@@ -371,6 +372,47 @@
+   setpoint->mode.yaw = modeDisable;
+ }
+ 
++/* manualDecoder (backported from the Crazyflie firmware, crtp_commander_generic.c, 2026-10)
++ * Roll / pitch in deg or, with rate set, deg/s (PID controller rate mode), yaw rate in deg/s and the
++ * thrust as the motors' base command word. The yaw rate is not inverted, unlike the older decoders
++ * of this firmware: the same packet as on the Crazyflie.
++ */
++struct manualPacket_s {
++  float roll;  //deg or deg/s depending on 'rate'
++  float pitch;  //deg or deg/s depending on 'rate'
++  float yawrate;  // deg/s
++  uint16_t thrust;
++  char rate;  // True if roll/pitch in velocity mode
++} __attribute__((packed));
++
++static void manualDecoder(setpoint_t *setpoint, uint8_t type, const void *data, size_t datalen)
++{
++  const struct manualPacket_s *values = data;
++
++  ASSERT(datalen == sizeof(struct manualPacket_s));
++
++  if(values->rate == true)
++  {
++    setpoint->mode.roll = modeVelocity;
++    setpoint->mode.pitch = modeVelocity;
++    setpoint->attitudeRate.roll = values->roll;
++    setpoint->attitudeRate.pitch = values->pitch;
++  }
++  else
++  {
++    setpoint->mode.roll = modeAbs;
++    setpoint->mode.pitch = modeAbs;
++    setpoint->attitude.roll = values->roll;
++    setpoint->attitude.pitch = values->pitch;
++  }
++
++  setpoint->mode.yaw = modeVelocity;
++
++  setpoint->attitudeRate.yaw = values->yawrate;
++
++  setpoint->thrust = values->thrust;
++}
++
+ /* positionDecoder
+  * Set the absolute postition and orientation
+  */
+@@ -408,6 +450,7 @@
+   [hoverType]         = hoverDecoder,
+   [fullStateType]     = fullStateDecoder,
+   [positionType]      = positionDecoder,
++  [manualType]        = manualDecoder,
+ };
+ 
+ /* Decoder switch */

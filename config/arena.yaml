@@ -1,0 +1,6 @@
+# The arena setup, set by the instructor.
+uri: radio://0/90/2M/E7E7E7E7E7
+initial_position: [0.0, 0.5, 0.0]   # [m] where the drone stands before take-off, facing +x
+ros_domain_id: 10                   # the mocap's
+# Network interfaces of the mocap PC's network and the wired one (`ip -br addr`); [] = automatic.
+network_interfaces: [eno1, wlx00e04c505b1a]

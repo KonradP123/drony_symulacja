@@ -1,0 +1,6 @@
+/flights/
+/student_ws/build/
+/student_ws/install/
+/student_ws/log/
+__pycache__/
+.pytest_cache/
